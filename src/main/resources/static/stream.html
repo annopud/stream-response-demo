@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>XHR Example</title>
+</head>
+
+<body>
+
+    <h1>Click the button to run the XHR request</h1>
+    <button onclick="runXhr()">xhr('http://localhost:8080/rbe/stream')</button>
+    <button onclick="runXhr1()">xhr('http://localhost:8080/sse')</button>
+    <button onclick="runXhr2()">new EventSource('http://localhost:8080/sse')</button>
+    <button onclick="runXhr3()">new EventSource('http://localhost:8080/sse-client/subscribe/2')</button>
+    <button onclick="publishToSse()">Publish to SSE Client</button>
+
+    <script>
+        var xhr = function (url) {
+            return new Promise(function (resolve, reject) {
+                var xmhr = new XMLHttpRequest();
+                xmhr.open("GET", url, true);
+
+                xmhr.onload = function () {
+                    if (xmhr.readyState === 4 && xmhr.status === 200) {
+                        resolve(xmhr.responseText);
+                    } else {
+                        reject(new Error(xmhr.statusText));
+                    }
+                };
+
+                xmhr.onerror = function () {
+                    reject(new Error("Network Error"));
+                };
+
+                xmhr.send();
+            });
+        };
+
+        function runXhr() {
+            xhr('http://localhost:8080/rbe/stream')
+                .then((success) => {
+                    console.log("Request successful!");
+                    console.log(success);
+                    console.log("after request!");
+                })
+                .catch((error) => {
+                    console.error("Request failed:", error);
+                });
+            console.log("after xhr call!");
+        }
+
+        function runXhr1() {
+            xhr('http://localhost:8080/sse')
+                .then((success) => {
+                    console.log("Request successful!");
+                    console.log(success);
+                    console.log("after request!");
+                })
+                .catch((error) => {
+                    console.error("Request failed:", error);
+                });
+            console.log("after xhr call!");
+        }
+
+        function runXhr2() {
+            var sse = new EventSource('http://localhost:8080/sse');
+            sse.onmessage = function (evt) {
+                console.log("Received SSE:", evt);
+                console.log("Received SSE message:", evt.data);
+                // var el = document.getElementById('sse');
+                // el.appendChild(document.createTextNode(evt.data));
+                // el.appendChild(document.createElement('br'));
+            };
+            sse.onerror = function (err) {
+                console.error("SSE error:", err);
+            };
+
+            console.log("after sse call!");
+            // close connection after 10 seconds
+            setTimeout(() => {
+                sse.close();
+                console.log("SSE connection closed");
+            }, 10000);
+
+        }
+
+        function runXhr3() {
+            var sse = new EventSource('http://localhost:8080/sse-client/subscribe/2');
+            sse.onmessage = function (evt) {
+                console.log("Received SSE:", evt);
+                console.log("Received SSE message:", evt.data);
+                // var el = document.getElementById('sse');
+                // el.appendChild(document.createTextNode(evt.data));
+                // el.appendChild(document.createElement('br'));
+            };
+            sse.onerror = function (err) {
+                console.error("SSE error:", err);
+            };
+
+            console.log("after sse call!");
+            // close connection after 10 seconds
+            // setTimeout(() => {
+            //     sse.close();
+            //     console.log("SSE connection closed");
+            // }, 10000);
+
+        }
+
+        function publishToSse() {
+            fetch('http://localhost:8080/sse-client/publish/2', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain'
+                },
+                body: 'Hello from client!'
+            })
+            .then(response => {
+                if (response.ok) {
+                    console.log('Message published successfully');
+                } else {
+                    console.error('Failed to publish message');
+                }
+            })
+            .catch(error => {
+                console.error('Error publishing message:', error);
+            });
+
+        }
+
+
+    </script>
+
+</body>
+
+</html>
